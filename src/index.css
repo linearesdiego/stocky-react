@@ -1,0 +1,157 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/bricolage-grotesque';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Tema claro */
+:root {
+  --radius: 0.5rem;
+  --background: #f6f8f8;
+  --foreground: #10282e;
+  --card: #ffffff;
+  --card-foreground: #10282e;
+  --popover: #ffffff;
+  --popover-foreground: #10282e;
+  --primary: #0e4d5c;
+  --primary-foreground: #f6f8f8;
+  --secondary: #f4e7d4;
+  --secondary-foreground: #5e3b23;
+  --muted: #e8eeef;
+  --muted-foreground: #5a6f74;
+  --accent: #e3eef0;
+  --accent-foreground: #0e4d5c;
+  --destructive: #c23b2e;
+  --border: #d9e2e3;
+  --input: #d9e2e3;
+  --ring: #2d7586;
+  /* Estados de stock (extra de Stocky) */
+  --success: #23804a;
+  --success-soft: #ddf1e4;
+  --warning: #8a6600;
+  --warning-soft: #fff1bf;
+  --danger-soft: #fbe1dd;
+}
+
+/* Tema oscuro */
+.dark {
+  --background: #0b1719;
+  --foreground: #e6eeef;
+  --card: #112226;
+  --card-foreground: #e6eeef;
+  --popover: #112226;
+  --popover-foreground: #e6eeef;
+  --primary: #4fb3c6;
+  --primary-foreground: #061e24;
+  --secondary: #3a2a1b;
+  --secondary-foreground: #f1d5b4;
+  --muted: #182c30;
+  --muted-foreground: #93a8ac;
+  --accent: #133a42;
+  --accent-foreground: #e6eeef;
+  --destructive: #f06a5c;
+  --border: #23393e;
+  --input: #23393e;
+  --ring: #4fb3c6;
+  --success: #4cc27a;
+  --success-soft: #12321f;
+  --warning: #e8be3a;
+  --warning-soft: #3a2f0a;
+  --danger-soft: #3d1511;
+}
+
+/* Mapea las variables a utilidades: bg-primary, text-muted-foreground, bg-success-soft... */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger-soft: var(--danger-soft);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* Escalas de marca y fuentes: bg-petroleo-700, text-kraft-400, font-display... */
+@theme {
+  --font-sans: 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --color-petroleo-50: #eef6f7;
+  --color-petroleo-100: #d5e9ec;
+  --color-petroleo-200: #add3da;
+  --color-petroleo-300: #7db6c1;
+  --color-petroleo-400: #4c93a2;
+  --color-petroleo-500: #2d7586;
+  --color-petroleo-600: #1c5f6f;
+  --color-petroleo-700: #0e4d5c;
+  --color-petroleo-800: #0b3d49;
+  --color-petroleo-900: #0a3039;
+  --color-petroleo-950: #061e24;
+
+  --color-kraft-50: #fbf6ef;
+  --color-kraft-100: #f4e7d4;
+  --color-kraft-200: #e9ceaa;
+  --color-kraft-300: #dcb27f;
+  --color-kraft-400: #c9935a;
+  --color-kraft-500: #b57a40;
+  --color-kraft-600: #976134;
+  --color-kraft-700: #7a4d2c;
+  --color-kraft-800: #5e3b23;
+  --color-kraft-900: #452c1b;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+
+  /* Tailwind v4 ya no pone la manito en los botones: la devolvemos para todo lo clickeable */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='menuitem']:not([data-disabled]),
+  [role='menuitemradio']:not([data-disabled]),
+  [role='option']:not([data-disabled]),
+  [role='tab']:not(:disabled),
+  [role='combobox']:not(:disabled),
+  select:not(:disabled),
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  input[type='file']:not(:disabled),
+  input[type='file']::file-selector-button {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+}
