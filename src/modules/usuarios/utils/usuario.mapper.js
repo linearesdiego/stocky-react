@@ -4,6 +4,7 @@ export function usuarioFromApi(fila) {
     email: fila.email,
     nombre: fila.nombre ?? '',
     rol: fila.rol,
+    activo: fila.activo ?? true,
     createdAt: fila.created_at,
   }
 }

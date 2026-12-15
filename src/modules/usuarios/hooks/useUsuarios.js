@@ -10,6 +10,10 @@ export function useUsuarios() {
     [usuario],
   )
   const cambiarRol = useCallback((id, rol) => usuariosService.cambiarRol(id, rol, { usuario }), [usuario])
+  const cambiarEstado = useCallback(
+    (id, habilitado) => usuariosService.cambiarEstado(id, habilitado, { usuario }),
+    [usuario],
+  )
   const crear = useCallback((datos) => usuariosService.crear(datos, { usuario }), [usuario])
-  return { usuarios: data ?? [], error, cargando, actualizando, recargar, cambiarRol, crear }
+  return { usuarios: data ?? [], error, cargando, actualizando, recargar, cambiarRol, cambiarEstado, crear }
 }

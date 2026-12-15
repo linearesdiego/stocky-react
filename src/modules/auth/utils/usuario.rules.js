@@ -5,6 +5,7 @@
  * @property {string} email
  * @property {string} nombre
  * @property {'admin'|'empleado'} rol
+ * @property {boolean} activo   false = cuenta deshabilitada, no puede entrar
  * @property {string} [createdAt]
  */
 

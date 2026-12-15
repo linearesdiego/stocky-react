@@ -14,10 +14,11 @@ import { UsuarioFormDialog } from '../components/UsuarioFormDialog.jsx'
 
 export function UsuariosPage() {
   const { usuario } = useAuth()
-  const { usuarios, cargando, error, recargar, cambiarRol, crear } = useUsuarios()
+  const { usuarios, cargando, error, recargar, cambiarRol, cambiarEstado, crear } = useUsuarios()
   const [creando, setCreando] = useState(false)
   const [pendiente, setPendiente] = useState(null) // { usuario, rol }
   const [cambiando, setCambiando] = useState(null)
+  const [aDeshabilitar, setADeshabilitar] = useState(null)
 
   async function confirmarCambio() {
     const { usuario: destino, rol } = pendiente
@@ -32,6 +33,30 @@ export function UsuariosPage() {
     } finally {
       setCambiando(null)
     }
+  }
+
+  async function aplicarEstado(destino, habilitado) {
+    setCambiando(destino.id)
+    try {
+      await cambiarEstado(destino.id, habilitado)
+      toast.success(
+        habilitado
+          ? `${nombreVisible(destino)} ya puede volver a entrar.`
+          : `${nombreVisible(destino)} ya no puede entrar a Stocky.`,
+      )
+      await recargar()
+    } catch (e) {
+      toast.error(e.message)
+      throw e
+    } finally {
+      setCambiando(null)
+    }
+  }
+
+  // habilitar es inmediato; deshabilitar pide confirmación
+  function onCambiarEstado(destino, habilitado) {
+    if (habilitado) aplicarEstado(destino, true).catch(() => {})
+    else setADeshabilitar(destino)
   }
 
   return (
@@ -55,7 +80,7 @@ export function UsuariosPage() {
         <p>
           El <strong>empleado</strong> ve el inventario y registra ventas; el <strong>administrador</strong>{' '}
           además gestiona productos, categorías, proveedores, compras, ajustes y usuarios. No podés cambiar tu
-          propio rol.
+          propio rol ni deshabilitar tu cuenta. Un usuario deshabilitado no puede iniciar sesión.
         </p>
       </div>
 
@@ -71,6 +96,7 @@ export function UsuariosPage() {
           usuarioActualId={usuario.id}
           cambiando={cambiando}
           onCambiarRol={(u, rol) => setPendiente({ usuario: u, rol })}
+          onCambiarEstado={onCambiarEstado}
         />
       </AsyncContent>
 
@@ -94,6 +120,16 @@ export function UsuariosPage() {
         }
         confirmLabel="Cambiar rol"
         onConfirm={confirmarCambio}
+      />
+
+      <ConfirmDialog
+        open={!!aDeshabilitar}
+        onOpenChange={(abierto) => !abierto && setADeshabilitar(null)}
+        title={`¿Deshabilitar a ${aDeshabilitar ? nombreVisible(aDeshabilitar) : ''}?`}
+        description="No va a poder entrar a Stocky hasta que lo vuelvas a habilitar. Sus datos y movimientos no se borran."
+        confirmLabel="Deshabilitar"
+        destructive
+        onConfirm={() => aplicarEstado(aDeshabilitar, false)}
       />
     </>
   )

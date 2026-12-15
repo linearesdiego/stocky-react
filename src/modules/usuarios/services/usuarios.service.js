@@ -49,4 +49,11 @@ export const usuariosService = {
     if (usuarioId === usuario.id) throw new AppError('No podés cambiar tu propio rol.')
     await apiClient.post('/rpc/cambiar_rol', { usuario: usuarioId, nuevo_rol: nuevoRol })
   },
+
+  /** Habilita o deshabilita la cuenta (función cambiar_estado_usuario). Deshabilitado no puede entrar. */
+  async cambiarEstado(usuarioId, habilitado, { usuario }) {
+    if (!esAdmin(usuario)) throw new PermissionError('Solo el administrador puede habilitar usuarios.')
+    if (usuarioId === usuario.id) throw new AppError('No podés deshabilitar tu propia cuenta.')
+    await apiClient.post('/rpc/cambiar_estado_usuario', { usuario: usuarioId, habilitado })
+  },
 }
