@@ -3,7 +3,7 @@ import { ACCION_AUDITORIA_LABEL } from '../utils/auditoria.constants.js'
 import { nombreVisible } from '@/modules/auth/utils/usuario.rules.js'
 import { formatearFecha } from '@/lib/format.js'
 import { Badge } from '@/components/ui/badge.jsx'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table.jsx'
+import { ResponsiveTable } from '@/components/common/ResponsiveTable.jsx'
 import { CambiosDetalle } from './CambiosDetalle.jsx'
 
 const ESTILOS = {
@@ -12,41 +12,55 @@ const ESTILOS = {
   baja: 'bg-danger-soft text-destructive',
 }
 
-export function AuditoriaTable({ registros, nombres }) {
+function AccionBadge({ accion }) {
   return (
-    <div className="rounded-lg border bg-card">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Fecha</TableHead>
-            <TableHead>Acción</TableHead>
-            <TableHead>Producto</TableHead>
-            <TableHead>Cambios</TableHead>
-            <TableHead>Usuario</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {registros.map((r) => (
-            <TableRow key={r.id} className="align-top">
-              <TableCell className="text-sm whitespace-nowrap text-muted-foreground">
-                {formatearFecha(r.createdAt)}
-              </TableCell>
-              <TableCell>
-                <Badge variant="outline" className={cn('border-transparent', ESTILOS[r.accion])}>
-                  {ACCION_AUDITORIA_LABEL[r.accion] ?? r.accion}
-                </Badge>
-              </TableCell>
-              <TableCell className="max-w-48 truncate font-medium">{r.productoNombre}</TableCell>
-              <TableCell className="whitespace-normal">
-                <CambiosDetalle cambios={r.cambios} nombres={nombres} />
-              </TableCell>
-              <TableCell className="max-w-40 truncate text-sm">
-                {r.usuario ? nombreVisible(r.usuario) : '—'}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    <Badge variant="outline" className={cn('border-transparent', ESTILOS[accion])}>
+      {ACCION_AUDITORIA_LABEL[accion] ?? accion}
+    </Badge>
   )
+}
+
+export function AuditoriaTable({ registros, nombres }) {
+  const columnas = [
+    {
+      id: 'fecha',
+      header: 'Fecha',
+      className: 'text-sm whitespace-nowrap text-muted-foreground',
+      cell: (r) => formatearFecha(r.createdAt),
+    },
+    {
+      id: 'accion',
+      header: 'Acción',
+      card: 'acciones',
+      cell: (r) => <AccionBadge accion={r.accion} />,
+      cardCell: (r) => (
+        <div className="pt-1 pr-2">
+          <AccionBadge accion={r.accion} />
+        </div>
+      ),
+    },
+    {
+      id: 'producto',
+      header: 'Producto',
+      className: 'max-w-48 truncate font-medium',
+      card: 'titulo',
+      cell: (r) => r.productoNombre,
+      cardCell: (r) => <p className="font-medium">{r.productoNombre}</p>,
+    },
+    {
+      id: 'cambios',
+      header: 'Cambios',
+      className: 'whitespace-normal',
+      card: 'ancho',
+      cell: (r) => <CambiosDetalle cambios={r.cambios} nombres={nombres} />,
+    },
+    {
+      id: 'usuario',
+      header: 'Usuario',
+      className: 'max-w-40 truncate text-sm',
+      cell: (r) => (r.usuario ? nombreVisible(r.usuario) : '—'),
+    },
+  ]
+
+  return <ResponsiveTable items={registros} columns={columnas} rowClassName="align-top" label="Auditoría" />
 }
