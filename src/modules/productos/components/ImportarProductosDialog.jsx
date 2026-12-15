@@ -15,10 +15,48 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog.jsx'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table.jsx'
+import { ResponsiveTable } from '@/components/common/ResponsiveTable.jsx'
 import { Spinner } from '@/components/common/Spinner.jsx'
 import { leerProductosCsv } from '../utils/importar.rules.js'
 import { importarService } from '../services/importar.service.js'
+
+const derecha = { headClassName: 'text-right', className: 'text-right tabular-nums' }
+
+/** Columnas de la vista previa del CSV (cada item es una fila leída del archivo). */
+const COLUMNAS_VISTA_PREVIA = [
+  {
+    id: 'fila',
+    header: 'Fila',
+    className: 'text-muted-foreground tabular-nums',
+    cell: ({ numero }) => numero,
+  },
+  {
+    id: 'producto',
+    header: 'Producto',
+    card: 'titulo',
+    cell: ({ producto, errores }) => (
+      <>
+        <div className="font-medium">{producto.nombre || '—'}</div>
+        <div className="font-mono text-xs text-muted-foreground">{producto.codigo || '—'}</div>
+        {errores.map((e) => (
+          <div key={e} className="text-xs text-destructive">
+            {e}
+          </div>
+        ))}
+      </>
+    ),
+  },
+  { id: 'categoria', header: 'Categoría', cell: ({ producto }) => producto.categoria || '—' },
+  { id: 'proveedor', header: 'Proveedor', cell: ({ producto }) => producto.proveedor || '—' },
+  {
+    id: 'stock',
+    header: 'Stock',
+    ...derecha,
+    cell: ({ producto }) => `${producto.stockInicial} ${producto.unidad}`,
+  },
+  { id: 'costo', header: 'Costo', ...derecha, cell: ({ producto }) => formatearMoneda(producto.precioCosto) },
+  { id: 'venta', header: 'Venta', ...derecha, cell: ({ producto }) => formatearMoneda(producto.precioVenta) },
+]
 
 /** Importar productos desde un CSV: plantilla, elegir archivo, vista previa y guardar. */
 export function ImportarProductosDialog({ open, onOpenChange, onImportado }) {
@@ -128,49 +166,14 @@ export function ImportarProductosDialog({ open, onOpenChange, onImportado }) {
                   </>
                 )}
               </p>
-              <div className="max-h-80 overflow-auto rounded-lg border">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Fila</TableHead>
-                      <TableHead>Producto</TableHead>
-                      <TableHead>Categoría</TableHead>
-                      <TableHead>Proveedor</TableHead>
-                      <TableHead className="text-right">Stock</TableHead>
-                      <TableHead className="text-right">Costo</TableHead>
-                      <TableHead className="text-right">Venta</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {lectura.filas.map(({ numero, producto, errores }) => (
-                      <TableRow key={numero} className={cn(errores.length && 'bg-destructive/10')}>
-                        <TableCell className="text-muted-foreground tabular-nums">{numero}</TableCell>
-                        <TableCell>
-                          <div className="font-medium">{producto.nombre || '—'}</div>
-                          <div className="font-mono text-xs text-muted-foreground">
-                            {producto.codigo || '—'}
-                          </div>
-                          {errores.map((e) => (
-                            <div key={e} className="text-xs text-destructive">
-                              {e}
-                            </div>
-                          ))}
-                        </TableCell>
-                        <TableCell>{producto.categoria || '—'}</TableCell>
-                        <TableCell>{producto.proveedor || '—'}</TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          {producto.stockInicial} {producto.unidad}
-                        </TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          {formatearMoneda(producto.precioCosto)}
-                        </TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          {formatearMoneda(producto.precioVenta)}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+              <div className="max-h-80 overflow-auto">
+                <ResponsiveTable
+                  items={lectura.filas}
+                  columns={COLUMNAS_VISTA_PREVIA}
+                  getKey={(fila) => fila.numero}
+                  rowClassName={(fila) => cn(fila.errores.length && 'bg-destructive/10')}
+                  label="Vista previa del archivo"
+                />
               </div>
               <p className="text-xs text-muted-foreground">
                 Las categorías y proveedores que no existen se crean solos. Los códigos que ya están cargados

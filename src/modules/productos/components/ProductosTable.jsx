@@ -1,67 +1,98 @@
 import { calcularMargen } from '../utils/producto.rules.js'
 import { formatearMoneda, formatearNumero, formatearPorcentaje } from '@/lib/format.js'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table.jsx'
+import { ResponsiveTable } from '@/components/common/ResponsiveTable.jsx'
 import { EstadoStockBadge } from './EstadoStockBadge.jsx'
 import { ProductoAcciones } from './ProductoAcciones.jsx'
 
-function ProductoFila({ producto, esAdmin, onAccion }) {
-  const margen = calcularMargen(producto)
+function Stock({ producto }) {
   return (
-    <TableRow>
-      <TableCell className="font-mono text-xs text-muted-foreground">{producto.codigo}</TableCell>
-      <TableCell className="max-w-64">
-        <p className="truncate font-medium">{producto.nombre}</p>
-        <p className="truncate text-xs text-muted-foreground">
-          {[producto.categoria, producto.proveedor].filter(Boolean).join(' · ') || 'Sin categoría'}
-        </p>
-      </TableCell>
-      <TableCell className="text-right tabular-nums">
-        <span className="font-medium">{formatearNumero(producto.cantidad)}</span>{' '}
-        <span className="text-muted-foreground">{producto.unidad}</span>
-        <p className="text-xs text-muted-foreground">mín. {formatearNumero(producto.stockMinimo)}</p>
-      </TableCell>
-      <TableCell>
-        <EstadoStockBadge estado={producto.estado} />
-      </TableCell>
+    <>
+      <span className="font-medium">{formatearNumero(producto.cantidad)}</span>{' '}
+      <span className="text-muted-foreground">{producto.unidad}</span>
+      <p className="text-xs text-muted-foreground">mín. {formatearNumero(producto.stockMinimo)}</p>
+    </>
+  )
+}
+
+function PrecioVenta({ producto, esAdmin }) {
+  return (
+    <>
+      {formatearMoneda(producto.precioVenta)}
       {esAdmin && (
-        <TableCell className="text-right tabular-nums text-muted-foreground">
-          {formatearMoneda(producto.precioCosto)}
-        </TableCell>
+        <p className="text-xs text-muted-foreground">
+          margen {formatearPorcentaje(calcularMargen(producto))}
+        </p>
       )}
-      <TableCell className="text-right tabular-nums">
-        {formatearMoneda(producto.precioVenta)}
-        {esAdmin && <p className="text-xs text-muted-foreground">margen {formatearPorcentaje(margen)}</p>}
-      </TableCell>
-      <TableCell className="w-12 text-right">
-        <ProductoAcciones producto={producto} esAdmin={esAdmin} onAccion={onAccion} />
-      </TableCell>
-    </TableRow>
+    </>
   )
 }
 
 export function ProductosTable({ productos, esAdmin, onAccion }) {
-  return (
-    <div className="rounded-lg border bg-card">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Código</TableHead>
-            <TableHead>Producto</TableHead>
-            <TableHead className="text-right">Stock</TableHead>
-            <TableHead>Estado</TableHead>
-            {esAdmin && <TableHead className="text-right">Costo</TableHead>}
-            <TableHead className="text-right">Precio venta</TableHead>
-            <TableHead>
-              <span className="sr-only">Acciones</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {productos.map((p) => (
-            <ProductoFila key={p.id} producto={p} esAdmin={esAdmin} onAccion={onAccion} />
-          ))}
-        </TableBody>
-      </Table>
-    </div>
-  )
+  const columnas = [
+    {
+      id: 'codigo',
+      header: 'Código',
+      className: 'font-mono text-xs text-muted-foreground',
+      cell: (p) => p.codigo,
+      card: false, // en la card va debajo del nombre
+    },
+    {
+      id: 'producto',
+      header: 'Producto',
+      className: 'max-w-64',
+      card: 'titulo',
+      cell: (p) => (
+        <>
+          <p className="truncate font-medium">{p.nombre}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {[p.categoria, p.proveedor].filter(Boolean).join(' · ') || 'Sin categoría'}
+          </p>
+        </>
+      ),
+      cardCell: (p) => (
+        <>
+          <p className="font-medium">{p.nombre}</p>
+          <p className="font-mono text-xs text-muted-foreground">{p.codigo}</p>
+          <p className="text-xs text-muted-foreground">
+            {[p.categoria, p.proveedor].filter(Boolean).join(' · ') || 'Sin categoría'}
+          </p>
+        </>
+      ),
+    },
+    {
+      id: 'stock',
+      header: 'Stock',
+      headClassName: 'text-right',
+      className: 'text-right tabular-nums',
+      cell: (p) => <Stock producto={p} />,
+    },
+    {
+      id: 'estado',
+      header: 'Estado',
+      cell: (p) => <EstadoStockBadge estado={p.estado} />,
+    },
+    esAdmin && {
+      id: 'costo',
+      header: 'Costo',
+      headClassName: 'text-right',
+      className: 'text-right tabular-nums text-muted-foreground',
+      cell: (p) => formatearMoneda(p.precioCosto),
+    },
+    {
+      id: 'venta',
+      header: 'Precio venta',
+      headClassName: 'text-right',
+      className: 'text-right tabular-nums',
+      cell: (p) => <PrecioVenta producto={p} esAdmin={esAdmin} />,
+    },
+    {
+      id: 'acciones',
+      header: <span className="sr-only">Acciones</span>,
+      className: 'w-12 text-right',
+      card: 'acciones',
+      cell: (p) => <ProductoAcciones producto={p} esAdmin={esAdmin} onAccion={onAccion} />,
+    },
+  ]
+
+  return <ResponsiveTable items={productos} columns={columnas} label="Productos" />
 }
