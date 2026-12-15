@@ -12,15 +12,9 @@ export function UsuarioFormDialog({ open, onOpenChange, onCrear }) {
   }
 
   async function guardar(datos) {
-    const { ok, resultado } = await enviar(() => onCrear(datos))
+    const { ok } = await enviar(() => onCrear(datos))
     if (!ok) return
-    if (resultado.requiereConfirmacion) {
-      toast.success(
-        `Usuario creado. Le llegó un email a ${datos.email} para confirmar la cuenta antes de entrar.`,
-      )
-    } else {
-      toast.success(`Usuario creado. Ya puede entrar con ${datos.email}.`)
-    }
+    toast.success(`Usuario creado. Ya puede entrar con ${datos.email.trim()} y la contraseña que le pusiste.`)
     cambiarApertura(false)
   }
 
