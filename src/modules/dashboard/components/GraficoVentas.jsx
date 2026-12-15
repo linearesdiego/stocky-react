@@ -26,7 +26,7 @@ export function GraficoVentas({ ventasPorDia, dias }) {
               </span>
             </>
           ) : (
-            'Pasá el mouse por una barra para ver el detalle.'
+            'Pasá el mouse o tocá una barra para ver el detalle.'
           )}
         </p>
 

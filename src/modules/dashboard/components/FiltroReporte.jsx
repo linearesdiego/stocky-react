@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { DownloadIcon, PrinterIcon } from 'lucide-react'
+import { DownloadIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button.jsx'
 import { Input } from '@/components/ui/input.jsx'
 import { Label } from '@/components/ui/label.jsx'
@@ -8,7 +8,7 @@ import { ultimosDias } from '../utils/rango.js'
 
 const ATAJOS = [7, 30, 90]
 
-/** Período del reporte + descargas CSV + imprimir. Al imprimir no se ve (print:hidden). */
+/** Período del reporte + descargas CSV. */
 export function FiltroReporte({ desde, hasta, onCambiar, onDescargarVentas, onDescargarStock }) {
   const [form, setForm] = useState({ desde, hasta })
   const [descargando, setDescargando] = useState(null)
@@ -19,6 +19,12 @@ export function FiltroReporte({ desde, hasta, onCambiar, onDescargarVentas, onDe
     setAnterior({ desde, hasta })
     setForm({ desde, hasta })
   }
+
+  const sinCambios = form.desde === desde && form.hasta === hasta
+  const atajoActivo = ATAJOS.find((dias) => {
+    const rango = ultimosDias(dias)
+    return rango.desde === desde && rango.hasta === hasta
+  })
 
   async function descargar(cual, accion) {
     setDescargando(cual)
@@ -32,13 +38,13 @@ export function FiltroReporte({ desde, hasta, onCambiar, onDescargarVentas, onDe
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 rounded-xl border bg-card p-4 print:hidden">
       <form
-        className="flex flex-wrap items-end gap-3"
+        className="flex w-full flex-wrap items-end gap-3 sm:w-auto"
         onSubmit={(e) => {
           e.preventDefault()
           onCambiar(form)
         }}
       >
-        <div className="grid gap-1.5">
+        <div className="grid min-w-32 flex-1 gap-1.5 sm:flex-none">
           <Label htmlFor="reporte-desde">Desde</Label>
           <Input
             id="reporte-desde"
@@ -46,10 +52,10 @@ export function FiltroReporte({ desde, hasta, onCambiar, onDescargarVentas, onDe
             value={form.desde}
             max={form.hasta}
             onChange={(e) => setForm((f) => ({ ...f, desde: e.target.value }))}
-            className="w-40"
+            className="w-full sm:w-40"
           />
         </div>
-        <div className="grid gap-1.5">
+        <div className="grid min-w-32 flex-1 gap-1.5 sm:flex-none">
           <Label htmlFor="reporte-hasta">Hasta</Label>
           <Input
             id="reporte-hasta"
@@ -57,19 +63,25 @@ export function FiltroReporte({ desde, hasta, onCambiar, onDescargarVentas, onDe
             value={form.hasta}
             min={form.desde}
             onChange={(e) => setForm((f) => ({ ...f, hasta: e.target.value }))}
-            className="w-40"
+            className="w-full sm:w-40"
           />
         </div>
-        <Button type="submit" variant="secondary">
+        <Button
+          type="submit"
+          className="w-full sm:w-auto"
+          disabled={sinCambios || !form.desde || !form.hasta}
+        >
           Aplicar
         </Button>
-        <div className="flex gap-1">
+        <div className="flex w-full justify-between gap-1 sm:w-auto">
           {ATAJOS.map((dias) => (
             <Button
               key={dias}
               type="button"
-              variant="ghost"
+              variant={atajoActivo === dias ? 'secondary' : 'ghost'}
               size="sm"
+              aria-pressed={atajoActivo === dias}
+              className={atajoActivo === dias ? 'ring-1 ring-primary/40' : undefined}
               onClick={() => onCambiar(ultimosDias(dias))}
             >
               {dias} días
@@ -94,9 +106,6 @@ export function FiltroReporte({ desde, hasta, onCambiar, onDescargarVentas, onDe
           disabled={!!descargando}
         >
           {descargando === 'stock' ? <Spinner /> : <DownloadIcon />} Stock CSV
-        </Button>
-        <Button variant="outline" size="sm" onClick={() => window.print()}>
-          <PrinterIcon /> Imprimir / PDF
         </Button>
       </div>
     </div>

@@ -23,12 +23,15 @@ export function ListaStockBajo({ productos }) {
         {productos.length ? (
           <ul className="divide-y divide-border">
             {productos.map((p) => (
-              <li key={p.id} className="flex items-center justify-between gap-4 py-3">
-                <div className="min-w-0">
+              <li
+                key={p.id}
+                className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+              >
+                <div className="w-full min-w-0 sm:w-auto">
                   <p className="truncate font-medium">{p.nombre}</p>
                   <p className="font-mono text-xs text-muted-foreground">{p.codigo}</p>
                 </div>
-                <div className="flex shrink-0 items-center gap-3">
+                <div className="flex w-full shrink-0 items-center justify-between gap-3 sm:w-auto sm:justify-start">
                   <span className="text-sm text-muted-foreground tabular-nums">
                     {formatearNumero(p.cantidad)} {p.unidad} · mín. {formatearNumero(p.stockMinimo)}
                   </span>
