@@ -1,46 +1,41 @@
 import { formatearNumero } from '@/lib/format.js'
 import { RowActions } from '@/components/common/RowActions.jsx'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table.jsx'
+import { ResponsiveTable } from '@/components/common/ResponsiveTable.jsx'
 
 export function CategoriasTable({ categorias, esAdmin, onEditar, onEliminar }) {
-  return (
-    <div className="rounded-lg border bg-card">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Categoría</TableHead>
-            <TableHead>Descripción</TableHead>
-            <TableHead className="text-right">Productos</TableHead>
-            {esAdmin && (
-              <TableHead>
-                <span className="sr-only">Acciones</span>
-              </TableHead>
-            )}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {categorias.map((c) => (
-            <TableRow key={c.id}>
-              <TableCell className="font-medium">{c.nombre}</TableCell>
-              <TableCell className="max-w-md truncate text-muted-foreground">
-                {c.descripcion || '—'}
-              </TableCell>
-              <TableCell className="text-right tabular-nums">
-                {formatearNumero(c.cantidadProductos)}
-              </TableCell>
-              {esAdmin && (
-                <TableCell className="w-24">
-                  <RowActions
-                    nombre={c.nombre}
-                    onEditar={() => onEditar(c)}
-                    onEliminar={() => onEliminar(c)}
-                  />
-                </TableCell>
-              )}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
-  )
+  const columnas = [
+    {
+      id: 'nombre',
+      header: 'Categoría',
+      className: 'font-medium',
+      card: 'titulo',
+      cell: (c) => c.nombre,
+      cardCell: (c) => <p className="font-medium">{c.nombre}</p>,
+    },
+    {
+      id: 'descripcion',
+      header: 'Descripción',
+      className: 'max-w-md truncate text-muted-foreground',
+      card: 'ancho',
+      cell: (c) => c.descripcion || '—',
+    },
+    {
+      id: 'productos',
+      header: 'Productos',
+      headClassName: 'text-right',
+      className: 'text-right tabular-nums',
+      cell: (c) => formatearNumero(c.cantidadProductos),
+    },
+    esAdmin && {
+      id: 'acciones',
+      header: <span className="sr-only">Acciones</span>,
+      className: 'w-24',
+      card: 'acciones',
+      cell: (c) => (
+        <RowActions nombre={c.nombre} onEditar={() => onEditar(c)} onEliminar={() => onEliminar(c)} />
+      ),
+    },
+  ]
+
+  return <ResponsiveTable items={categorias} columns={columnas} label="Categorías" />
 }
