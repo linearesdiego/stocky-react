@@ -115,7 +115,7 @@ export function ProductoForm({ id, producto, categorias, proveedores, errores = 
           value={form.categoriaId}
           onChange={cambiar('categoriaId')}
           opciones={categorias.map((c) => ({ value: c.id, label: c.nombre }))}
-          vacio="Sin categoría"
+          vacio="Seleccione categoría"
         />
       </FormField>
       <FormField id="proveedor" label="Proveedor">
@@ -124,7 +124,7 @@ export function ProductoForm({ id, producto, categorias, proveedores, errores = 
           value={form.proveedorId}
           onChange={cambiar('proveedorId')}
           opciones={proveedores.map((p) => ({ value: p.id, label: p.nombre }))}
-          vacio="Sin proveedor"
+          vacio="Seleccione proveedor"
         />
       </FormField>
 
